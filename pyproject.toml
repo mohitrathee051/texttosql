@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text2sql"
+version = "0.1.0"
+description = "QLoRA fine-tuning of Qwen2.5-Coder for Text-to-SQL on Spider, vs. a frontier API baseline"
+requires-python = ">=3.11,<3.12"
+# Dependencies are pinned in requirements.txt (torch comes from the PyTorch cu130 index).
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

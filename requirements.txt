@@ -1,0 +1,42 @@
+# Direct dependencies, pinned to the versions verified on a GTX 1650 (sm_75), driver 580 / CUDA 13.0.
+# Full transitive lock: requirements-lock.txt
+#
+# Install (torch comes from the PyTorch cu130 index, everything else from PyPI):
+#   uv venv --python 3.11 .venv
+#   uv pip install -r requirements.txt --index-strategy unsafe-best-match
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# --- PyTorch (CUDA 13.0 build; includes sm_75 kernels) ---
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+
+# --- Fine-tuning stack ---
+unsloth==2026.12.5
+unsloth-zoo==2026.12.4
+transformers==5.17.0
+trl==1.15.0
+peft==0.22.0
+datasets==4.8.5
+accelerate==1.16.0
+bitsandbytes==0.50.2
+xformers==0.0.36
+triton==3.8.0
+torchao==0.18.0+cu130
+huggingface-hub==1.33.0
+
+# --- SQL / data ---
+sqlglot==30.39.0
+pandas==3.1.2
+
+# --- Experiment tracking, config, API baselines ---
+wandb==0.31.3
+python-dotenv==1.2.4
+pyyaml==6.0.4
+openai==3.66.0
+anthropic==2.18.0
+
+# --- App, utilities, tests ---
+gradio==6.33.0
+tqdm==4.70.1
+pytest==9.2.0
+ipykernel==7.4.0

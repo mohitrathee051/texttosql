@@ -1,0 +1,56 @@
+# QLoRA SFT: Qwen2.5-Coder-0.5B-Instruct on Spider. Debug / fast-iteration model.
+# Hardware target: GTX 1650 4 GB (sm_75): 4-bit NF4, fp16 only, batch 1 + grad accumulation.
+run_name: sft_0.5b
+seed: 3407
+
+model:
+  name: unsloth/Qwen2.5-Coder-0.5B-Instruct
+  max_seq_length: 2048        # keeps 98.8% of train_spider (p99 = 2180 tokens with full DDL)
+  load_in_4bit: true
+  dtype: float16              # never bfloat16 on Turing
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0                # 0 enables Unsloth's fast LoRA path
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  use_gradient_checkpointing: unsloth
+  use_rslora: false
+
+data:
+  spider_dir: data/raw/spider
+  train_files: [train_spider.json, train_others.json]   # 8,659 examples
+  eval_file: dev.json
+  eval_subset: 200            # dev examples used for eval loss during training
+  schema_format: ddl          # see src/text2sql/prompts.py
+  drop_overlong: true         # drop (never truncate) examples longer than max_seq_length
+  train_on_completions_only: true
+
+training:
+  output_dir: outputs/sft_0.5b
+  num_train_epochs: 1
+  max_steps: -1               # set e.g. 20 for a smoke run
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16   # effective batch 16 -> ~540 optimizer steps / epoch
+  per_device_eval_batch_size: 1
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: adamw_8bit
+  fp16: true
+  bf16: false
+  packing: false
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 100
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 2
+  dataloader_num_workers: 2
+  report_to: wandb
+
+wandb:
+  project: text2sql-spider
+  tags: [qlora, sft, 0.5b, gtx1650]

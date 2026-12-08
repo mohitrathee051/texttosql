@@ -1,0 +1,41 @@
+# --- Python / env ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Secrets: API keys live ONLY in .env ---
+.env
+.env.*
+!.env.example
+
+# --- Data (re-create with scripts/download_data.py) ---
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- Model checkpoints, adapters, exports ---
+outputs/
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+lora_model*/
+merged_model*/
+
+# --- Caches / experiment tracking ---
+wandb/
+unsloth_compiled_cache/
+_unsloth_sentencepiece_temp/
+.cache/
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
