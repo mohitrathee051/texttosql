@@ -39,3 +39,6 @@ _unsloth_sentencepiece_temp/
 .vscode/
 .idea/
 .DS_Store
+.venv/
+__pycache__/
+.env
