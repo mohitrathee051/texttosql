@@ -11,11 +11,11 @@ __pycache__/
 .env.*
 !.env.example
 
-# --- Data (re-create with scripts/download_data.py) ---
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# --- Data: ignore everything under data/ (re-create with scripts/download_data.py) ---
+# Keep only the empty .gitkeep files so the folder structure exists in the repo.
+data/**
+!data/**/
+!data/**/.gitkeep
 
 # --- Model checkpoints, adapters, exports ---
 outputs/
@@ -38,7 +38,5 @@ _unsloth_sentencepiece_temp/
 # --- Editor / OS ---
 .vscode/
 .idea/
+.claude/settings.local.json
 .DS_Store
-.venv/
-__pycache__/
-.env

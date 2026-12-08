@@ -1,8 +1,42 @@
 # CLAUDE.md
 
 Portfolio project: fine-tune a small open LLM (Qwen2.5-Coder 0.5B / 1.5B) for Text-to-SQL with
-QLoRA, fully on a local 4 GB GPU, then compare it with a frontier API model on **execution
-accuracy, cost and latency** on Spider dev.
+QLoRA, fully on a local 4 GB GPU, and measure **execution accuracy and latency** on Spider dev,
+optionally against a big model served by Groq.
+
+## Working setup
+
+### Project
+- Text-to-SQL: fine-tune `Qwen2.5-Coder-0.5B-Instruct` (4-bit) with Unsloth + QLoRA on
+  Spider 1.0, fully on the local GPU. Configs must stay 4 GB-VRAM safe.
+- Python 3.11 in a uv venv at `.venv/`. Local model: `models/qwen2.5-coder-0.5b-instruct-4bit`.
+- Training and inference are **100% local**. No OpenAI or Anthropic API keys are needed or available.
+
+### Git and GitHub
+- Repo: https://github.com/mohitrathee051/texttosql, branch `main`,
+  remote `origin` = `https://mohitrathee051@github.com/mohitrathee051/texttosql.git`.
+- Commit identity: `mohitrathee051 <mohitrathee051@gmail.com>` (already set in this repo's local
+  git config). **Never change `git config user.name` / `user.email`**, and never use any other
+  GitHub account. "denhousegroup" was used by mistake once and history had to be rewritten.
+- **No `Co-Authored-By` or any other attribution trailer** in commit messages or PR descriptions.
+  This is enforced in `.claude/settings.json` (`attribution.commit` / `attribution.pr` = `""`,
+  `sessionUrl` = false).
+- Small, clearly named commits. **Ask before every `git push`**, and never force-push without asking.
+
+### Secrets and API keys
+- `.env` is gitignored and holds secrets. **Never print, commit or copy key values anywhere**
+  (logs, configs, results, chat). `.env.example` lists the variable names only.
+- All keys are optional, loaded with python-dotenv from `.env` only (never exported system-wide):
+  - `GROQ_API_KEY`: optional big-model baseline or synthetic data. Use the OpenAI Python SDK with
+    `base_url="https://api.groq.com/openai/v1"`. **Code must still work when the key is missing**:
+    skip the Groq step with a clear message, don't crash.
+  - `HF_TOKEN`: optional, only for faster Hugging Face downloads.
+  - `WANDB_API_KEY`: optional, for W&B logging (configs use `report_to: wandb`).
+
+### How to work with me
+- I'm learning: explain things simply, and before running anything risky say briefly what the
+  command does.
+- When something fails, show the key error line and the fix. Don't retry silently.
 
 ## Locations
 
@@ -52,12 +86,6 @@ accuracy, cost and latency** on Spider dev.
   - `python scripts/test_model.py [model]`: one customers/orders question, which prints GPU,
     SQL, generation time and peak VRAM.
 
-## Secrets
-
-- API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, optional `WANDB_API_KEY`, `HF_TOKEN`) live
-  **only** in the project `.env`, loaded with python-dotenv. Never export them system-wide, never
-  write them to logs, configs or results. `.env` is gitignored, and `.env.example` holds the placeholders.
-
 ## Layout
 
 ```
@@ -96,7 +124,8 @@ notebooks/, tests/
 
 - **Phase 1: evaluation harness.** Run predicted and gold SQL on SQLite, compare result sets,
   timeouts, error categories, Spider hardness breakdown.
-- **Phase 2: baselines.** Untuned 0.5B / 1.5B and a frontier API model; record accuracy, cost, latency.
+- **Phase 2: baselines.** Untuned 0.5B / 1.5B locally; optionally a big model via Groq (only if
+  `GROQ_API_KEY` is set). Record accuracy, latency and, for Groq, cost.
 - **Phase 3: QLoRA SFT** on Spider train.
 - **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
