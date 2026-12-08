@@ -53,8 +53,10 @@ uv venv --python 3.11 .venv && source .venv/bin/activate
 uv pip install -r requirements.txt --index-strategy unsafe-best-match
 uv pip install -e . --no-deps
 
-# 2. GPU smoke test: loads the 0.5B model in 4-bit and generates one query
+# 2. Model + GPU smoke tests: 0.5B in 4-bit (fp16 compute), one query each
+hf download unsloth/Qwen2.5-Coder-0.5B-Instruct-bnb-4bit --local-dir models/qwen2.5-coder-0.5b-instruct-4bit
 python scripts/check_gpu.py
+python scripts/test_model.py
 
 # 3. Data: Spider questions and SQLite databases (~206 MB download, 1.8 GB extracted)
 python scripts/download_data.py

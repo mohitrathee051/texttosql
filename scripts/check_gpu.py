@@ -11,8 +11,8 @@ What it checks, in order:
   5. Prints peak VRAM (torch allocator peak + whole-device usage).
 
 Usage:
-    python scripts/check_gpu.py
-    python scripts/check_gpu.py --model unsloth/Qwen2.5-Coder-1.5B-Instruct
+    python scripts/check_gpu.py                       # local models/qwen2.5-coder-0.5b-instruct-4bit
+    python scripts/check_gpu.py --model unsloth/Qwen2.5-Coder-1.5B-Instruct   # from the Hub
 """
 
 from __future__ import annotations
@@ -22,9 +22,13 @@ import re
 import sqlite3
 import sys
 import time
+from pathlib import Path
 
 import unsloth  # noqa: F401  (must be imported before transformers/peft/trl)
 import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCAL_MODEL = Path("models/qwen2.5-coder-0.5b-instruct-4bit")  # relative to ROOT
 
 TOY_SCHEMA = """\
 CREATE TABLE department (
@@ -170,15 +174,23 @@ def check_unsloth(model_name: str, max_seq_length: int) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", default="unsloth/Qwen2.5-Coder-0.5B-Instruct")
+    p.add_argument("--model", default=str(LOCAL_MODEL),
+                   help="local model folder or Hub id (default: %(default)s)")
     p.add_argument("--max-seq-length", type=int, default=2048)
     p.add_argument("--skip-model", action="store_true", help="only run torch/Triton checks")
     args = p.parse_args()
 
+    model = args.model
+    local = Path(model) if Path(model).is_absolute() else ROOT / model
+    if local.is_dir():
+        model = str(local)  # load from disk, no Hub download
+    elif model.startswith((".", "/", "models/")):
+        sys.exit(f"FAIL: local model folder not found: {local}")
+
     check_torch()
     check_triton()
     if not args.skip_model:
-        check_unsloth(args.model, args.max_seq_length)
+        check_unsloth(model, args.max_seq_length)
     print("\nALL CHECKS PASSED")
 
 
