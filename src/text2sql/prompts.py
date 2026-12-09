@@ -1,20 +1,86 @@
-"""Prompt construction shared by every model in the project (Phase 1+).
+"""Prompt construction shared by every model in the project.
 
-Job: be the single source of truth for what a model sees, so the untuned baselines,
-the API baseline, SFT training data and inference all use byte-identical prompts.
-A comparison across models is only fair if the prompt is held constant.
+Single source of truth for what a model sees, so the untuned baselines, the Groq
+baseline, SFT training data and inference all use byte-identical prompts. A comparison
+across models is only fair if the prompt is held constant.
 
-Responsibilities:
-    - Serialize a database schema for the prompt. Default format: the CREATE TABLE
-      DDL read from sqlite_master (keeps types, PKs and FKs). Alternatives explored in
-      Phase 4: compact "table(col, col, ...)" lines, FK lists, and N sample rows per
-      table to show value formats.
-    - Build chat messages (system + user) from (schema, question); for SFT, append the
-      gold SQL as the assistant turn so the trainer can mask the prompt tokens.
-    - Extract the SQL from a raw model response: strip ```sql fences, leading prose and
-      trailing semicolons/explanations; return a single statement.
-    - Build the self-correction prompt for Phase 4 (previous SQL + SQLite error -> retry).
+    build_messages(schema, question)        -> chat messages (system + user)
+    build_messages(schema, question, sql)   -> same + the gold SQL as the assistant turn (for SFT)
+    extract_sql(model_output)               -> the single SQL statement inside a response
 
-Token budget (Qwen2.5 tokenizer, full DDL, measured on Spider): dev max 997 tokens;
-train p95 1330, p99 2180, max 2317. Keep max_seq_length >= 1024 for evaluation.
+Schema format (v1): the database's CREATE TABLE statements from sqlite_master
+(db_utils.get_schema_ddl), which keeps column types and primary/foreign keys. Phase 4
+will try alternatives (compact table(col, ...) lines, sample rows).
+
+Token budget (Qwen2.5 tokenizer, full DDL): dev max ~1k tokens; train p95 1330,
+p99 2180, max 2317. Keep max_seq_length >= 1024 + max_new_tokens for evaluation.
 """
+
+from __future__ import annotations
+
+import re
+
+PROMPT_VERSION = "v1-ddl"
+
+SYSTEM_PROMPT = (
+    "You are an expert SQLite assistant. Given a database schema and a question, "
+    "reply with a single SQLite query and nothing else."
+)
+
+
+def format_user_prompt(schema: str, question: str) -> str:
+    return f"Schema:\n{schema}\n\nQuestion: {question}"
+
+
+def build_messages(schema: str, question: str, sql: str | None = None) -> list[dict]:
+    """Chat messages for one example; with `sql`, the answer is appended for training."""
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": format_user_prompt(schema, question)},
+    ]
+    if sql is not None:
+        messages.append({"role": "assistant", "content": sql})
+    return messages
+
+
+_FENCE = re.compile(r"```[ \t]*(?:sql|sqlite)?[ \t]*\n?(.*?)(?:```|$)", flags=re.S | re.I)
+# Where the SQL starts, most specific first, so prose like "To select the names..." is skipped:
+# a line starting with SELECT / WITH x AS, then an uppercase SELECT anywhere, then any "select".
+_SQL_START = (
+    re.compile(r"^[ \t]*(?:SELECT\b|WITH\s+(?:RECURSIVE\s+)?\w+\s+AS\b)", flags=re.I | re.M),
+    re.compile(r"\bSELECT\b"),
+    re.compile(r"\bselect\b", flags=re.I),
+)
+
+
+def _first_statement(sql: str) -> str:
+    """Text up to the first semicolon that is not inside a quoted string or identifier."""
+    quote = None
+    for i, ch in enumerate(sql):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == ";":
+            return sql[:i]
+    return sql
+
+
+def extract_sql(text: str | None) -> str:
+    """Best-effort extraction of one SQL statement from a model response.
+
+    Handles ```sql fences (closed or cut off), leading prose ("Here is the query: SELECT ..."),
+    trailing explanations after a blank line, and several statements (keeps the first).
+    """
+    text = (text or "").strip()
+    m = _FENCE.search(text)
+    if m:
+        text = m.group(1)
+    for pattern in _SQL_START:
+        start = pattern.search(text)
+        if start:
+            text = text[start.start():]
+            break
+    text = re.split(r"\n\s*\n", text.strip(), maxsplit=1)[0]  # drop prose after a blank line
+    return _first_statement(text).strip()

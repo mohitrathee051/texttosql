@@ -14,7 +14,8 @@ Safety:
 
 Failures are classified into categories used in error analysis: see ERROR_CATEGORIES.
 
-Planned (Phase 2): schema introspection for prompts.py (CREATE TABLE DDL, sample rows).
+Schema introspection for prompts: `get_schema_ddl()` returns the database's CREATE TABLE
+statements (types, primary and foreign keys) exactly as stored in sqlite_master.
 """
 
 from __future__ import annotations
@@ -70,6 +71,19 @@ def connect_readonly(path: Path | str) -> sqlite3.Connection:
     con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     con.text_factory = lambda b: b.decode("utf-8", errors="replace")
     return con
+
+
+def get_schema_ddl(path: Path | str) -> str:
+    """The CREATE TABLE statements of a database (internal sqlite_* tables excluded), one per paragraph."""
+    con = connect_readonly(path)
+    try:
+        rows = con.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND sql IS NOT NULL "
+            "AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    finally:
+        con.close()
+    return "\n\n".join(clean_sql(sql) + ";" for (sql,) in rows)
 
 
 def classify_error(message: str) -> str:
