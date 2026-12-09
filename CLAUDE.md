@@ -45,8 +45,8 @@ optionally against a big model served by Groq.
   Qwen2.5-Coder-0.5B-Instruct, downloaded with the hf CLI. `models/` (including the hf CLI's
   `.cache/` inside it) is gitignored. Scripts resolve `models/...` paths relative to the project
   root and load from disk, with no Hub download (verified with `HF_HUB_OFFLINE=1`).
-  The 1.5B model is not downloaded locally yet. Unsloth fetches it from the Hub into
-  `~/.cache/huggingface`.
+  The 1.5B model is used by Hub id (`unsloth/Qwen2.5-Coder-1.5B-Instruct`); Unsloth downloaded
+  it once into `~/.cache/huggingface`.
 
 ## Hardware constraints (non-negotiable)
 
@@ -146,10 +146,14 @@ notebooks/, tests/
     354 `no_such_column` (212 use the wrong table alias, e.g. `concert.Name` for
     `concert_Name`), 182 wrong results, only 9 syntax errors. Questions whose gold SQL has a
     JOIN: 25.2%; without: 56.4%.
+  - **Untuned 1.5B (`results/base_1.5b`): 652/1,034 = 63.1%** (easy 81.8 / medium 66.1 /
+    hard 44.8 / extra 45.8), mean 4.42 s/q (3x slower), ~76 min, peak 1.19 GB allocated.
+    179 `no_such_column` (133 wrong alias), 189 wrong results. JOIN 47.5%, no JOIN 73.2%.
+    Some "wrong" results are Spider gold quirks (e.g. gold uses a column named `average`).
 - **Phase 3: QLoRA SFT** on Spider train.
 - **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
-Current status: Phases 0 and 1 done; Phase 2 in progress (untuned 0.5B done: 44.1%).
-Next: untuned 1.5B baseline, optional Groq baseline (`baseline_api.py`), then `train_sft.py`.
+Current status: Phases 0 and 1 done; Phase 2 local baselines done (0.5B 44.1%, 1.5B 63.1%).
+Next: `train_sft.py` (Phase 3, 0.5B first); optional Groq baseline (`baseline_api.py`).

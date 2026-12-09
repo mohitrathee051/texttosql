@@ -1,0 +1,19 @@
+{
+  "model": "unsloth/Qwen2.5-Coder-1.5B-Instruct",
+  "adapter": null,
+  "split": "dev",
+  "prompt_version": "v1-ddl",
+  "max_new_tokens": 256,
+  "max_seq_length": 2048,
+  "decoding": "greedy, repetition_penalty=1.0",
+  "batch_size": 1,
+  "load_in_4bit": true,
+  "dtype": "float16",
+  "gpu": "NVIDIA GeForce GTX 1650",
+  "torch": "2.14.1+cu130",
+  "peak_vram_allocated_gb": 1.191,
+  "finished_utc": "2026-12-09T19:51:43+00:00",
+  "python": "3.11.17",
+  "n_examples": 1034,
+  "generation_seconds_total": 4571.5
+}
