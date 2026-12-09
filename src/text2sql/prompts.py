@@ -53,6 +53,40 @@ _SQL_START = (
 )
 
 
+def _split_quoted(sql: str) -> list[tuple[str, bool]]:
+    """Split SQL into (text, is_quoted) pieces; quotes are ' " and `, doubled quotes ('it''s') work."""
+    pieces, start, quote = [], 0, None
+    for i, ch in enumerate(sql):
+        if quote:
+            if ch == quote:
+                pieces.append((sql[start:i + 1], True))
+                start, quote = i + 1, None
+        elif ch in "'\"`":
+            pieces.append((sql[start:i], False))
+            start, quote = i, ch
+    pieces.append((sql[start:], quote is not None))
+    return [p for p in pieces if p[0]]
+
+
+def normalize_sql(sql: str) -> str:
+    """Tidy a gold SQL training target without changing what it means.
+
+    Spider's gold queries have spacing like "name ,  age" and "( SELECT ... )", newlines and
+    some trailing semicolons. Outside quoted strings this collapses whitespace to one space,
+    drops spaces before commas and inside parentheses, and removes the trailing semicolon.
+    Quoted strings are left untouched. Used for SFT targets only (the model learns to write
+    "SELECT name, age FROM ..."); the evaluation always runs the original gold SQL.
+    """
+    out = []
+    for text, quoted in _split_quoted(sql.strip()):
+        if not quoted:
+            text = re.sub(r"\s+", " ", text)
+            text = re.sub(r" (?=[,)])", "", text)
+            text = re.sub(r"(?<=\() ", "", text)
+        out.append(text)
+    return "".join(out).strip().rstrip(";").strip()
+
+
 def _first_statement(sql: str) -> str:
     """Text up to the first semicolon that is not inside a quoted string or identifier."""
     quote = None

@@ -5,7 +5,7 @@ import sqlite3
 import pytest
 
 from text2sql.db_utils import get_schema_ddl
-from text2sql.prompts import SYSTEM_PROMPT, build_messages, extract_sql
+from text2sql.prompts import SYSTEM_PROMPT, build_messages, extract_sql, normalize_sql
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -54,3 +54,16 @@ def test_get_schema_ddl(tmp_path):
     assert "CREATE TABLE singer" in ddl and "REFERENCES singer(singer_id)" in ddl
     assert "sqlite_sequence" not in ddl
     assert ddl.count(";") == 2 and ddl.endswith(";")
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("SELECT name ,  country ,  age FROM singer", "SELECT name, country, age FROM singer"),
+    ("SELECT a FROM t WHERE b IN ( SELECT b FROM u ) ;", "SELECT a FROM t WHERE b IN (SELECT b FROM u)"),
+    ("SELECT a\nFROM t\n\nWHERE b  >  2.5;", "SELECT a FROM t WHERE b > 2.5"),
+    ("SELECT a FROM t WHERE x = 'a  ,  b' AND y = \"( z )\"",          # quoted text untouched
+     "SELECT a FROM t WHERE x = 'a  ,  b' AND y = \"( z )\""),
+    ("SELECT a FROM t WHERE x = 'it''s  here'", "SELECT a FROM t WHERE x = 'it''s  here'"),
+    ("SELECT count (*) FROM t", "SELECT count (*) FROM t"),
+])
+def test_normalize_sql(raw, expected):
+    assert normalize_sql(raw) == expected
