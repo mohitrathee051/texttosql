@@ -94,8 +94,8 @@ data/raw/spider/       Spider 1.0 (gitignored): train_spider/train_others/dev/te
 data/processed/        derived datasets (gitignored)
 models/                local model downloads (gitignored): qwen2.5-coder-0.5b-instruct-4bit/
 scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
-src/text2sql/          db_utils, hardness, evaluate (Phase 1, done); prompts, baseline_api,
-                       train_sft, infer (stubs: see docstrings)
+src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer (Phase 2);
+                       baseline_api, train_sft (stubs: see docstrings)
 configs/               sft_0.5b.yaml, sft_1.5b.yaml
 results/               metrics JSON + charts (committed: these are the portfolio output)
 outputs/               checkpoints / adapters (gitignored)
@@ -136,11 +136,20 @@ notebooks/, tests/
     limit of execution accuracy that affects all models equally.
 - **Phase 2: baselines.** Untuned 0.5B / 1.5B locally; optionally a big model via Groq (only if
   `GROQ_API_KEY` is set). Record accuracy, latency and, for Groq, cost.
+  - `prompts.py` (`PROMPT_VERSION = "v1-ddl"`): full CREATE TABLE DDL from `sqlite_master` +
+    question, one fixed system prompt, `extract_sql` for the reply.
+  - `python -m text2sql.infer --model <folder|hub id> [--adapter <dir>] --run-name <name>`:
+    greedy decoding, batch 1, writes `results/<name>/predictions.jsonl` + `run_config.json`,
+    then evaluates. Resumes after Ctrl+C (re-run without `--overwrite`).
+  - **Untuned 0.5B (`results/base_0.5b`): 456/1,034 = 44.1%** (easy 66.1 / medium 45.1 /
+    hard 34.5 / extra 18.7), mean 1.43 s/q, ~25 min. Main failure is schema grounding:
+    354 `no_such_column` (212 use the wrong table alias, e.g. `concert.Name` for
+    `concert_Name`), 182 wrong results, only 9 syntax errors. Questions whose gold SQL has a
+    JOIN: 25.2%; without: 56.4%.
 - **Phase 3: QLoRA SFT** on Spider train.
 - **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
-Current status: Phase 0 (environment) and Phase 1 (evaluation harness) done. Next: Phase 2,
-which needs `prompts.py` (schema DDL + chat prompt + SQL extraction) and `infer.py` to produce
-predictions for the untuned 0.5B / 1.5B and the Groq model.
+Current status: Phases 0 and 1 done; Phase 2 in progress (untuned 0.5B done: 44.1%).
+Next: untuned 1.5B baseline, optional Groq baseline (`baseline_api.py`), then `train_sft.py`.

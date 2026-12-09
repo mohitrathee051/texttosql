@@ -1,0 +1,69 @@
+{
+  "run_name": "base_0.5b",
+  "split": "dev",
+  "created_utc": "2026-12-09T14:08:59+00:00",
+  "n_evaluated": 1034,
+  "n_in_split": 1034,
+  "execution_accuracy": 0.441,
+  "n_correct": 456,
+  "by_hardness": {
+    "easy": {
+      "n": 248,
+      "correct": 164,
+      "accuracy": 0.6613
+    },
+    "medium": {
+      "n": 446,
+      "correct": 201,
+      "accuracy": 0.4507
+    },
+    "hard": {
+      "n": 174,
+      "correct": 60,
+      "accuracy": 0.3448
+    },
+    "extra": {
+      "n": 166,
+      "correct": 31,
+      "accuracy": 0.1867
+    }
+  },
+  "categories": {
+    "correct": 456,
+    "no_such_column": 354,
+    "wrong_result": 182,
+    "no_such_table": 18,
+    "other_error": 12,
+    "syntax_error": 9,
+    "ambiguous_column": 3
+  },
+  "latency_s": {
+    "mean": 1.427,
+    "p50": 1.2254,
+    "p95": 2.8686,
+    "n": 1034
+  },
+  "tokens": {
+    "input_tokens": 385021,
+    "output_tokens": 31784
+  },
+  "settings": {
+    "model": "models/qwen2.5-coder-0.5b-instruct-4bit",
+    "adapter": null,
+    "split": "dev",
+    "prompt_version": "v1-ddl",
+    "max_new_tokens": 256,
+    "max_seq_length": 2048,
+    "decoding": "greedy, repetition_penalty=1.0",
+    "batch_size": 1,
+    "load_in_4bit": true,
+    "dtype": "float16",
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "torch": "2.14.1+cu130",
+    "peak_vram_allocated_gb": 0.493,
+    "finished_utc": "2026-12-09T14:08:54+00:00",
+    "python": "3.11.17",
+    "n_examples": 1034,
+    "generation_seconds_total": 1475.5
+  }
+}
