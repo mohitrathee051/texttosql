@@ -1,6 +1,6 @@
 # QLoRA SFT: Qwen2.5-Coder-1.5B-Instruct on Spider. Main model.
 # Hardware target: GTX 1650 4 GB (sm_75): 4-bit NF4, fp16 only, batch 1 + grad accumulation.
-# Before a full run, do a 20-step dry run (--max-steps 20) and check peak VRAM.
+# Before a full run, do a 20-step dry run (--dry-run) and check peak VRAM.
 # If it OOMs: max_seq_length 1024 (drops 11.8% of train_spider, the largest schemas),
 # or keep 1536 and use a compact schema format.
 run_name: sft_1.5b
@@ -24,7 +24,7 @@ data:
   spider_dir: data/raw/spider
   train_files: [train_spider.json, train_others.json]   # 8,659 examples
   eval_file: dev.json
-  eval_subset: 200
+  eval_subset: 100            # dev examples for eval loss during training (monitoring only)
   schema_format: ddl
   drop_overlong: true         # drop (never truncate) examples longer than max_seq_length
   train_on_completions_only: true
@@ -38,13 +38,14 @@ training:
   per_device_eval_batch_size: 1
   learning_rate: 1.0e-4             # lower than 0.5B: larger model, same data
   lr_scheduler_type: cosine
-  warmup_ratio: 0.03
+  warmup_steps: 0.03          # a float < 1 is a fraction of all steps (transformers 5)
   weight_decay: 0.01
   max_grad_norm: 1.0
   optim: adamw_8bit
   fp16: true
   bf16: false
   packing: false
+  padding_free: false         # batch 1 has no padding; Unsloth's padding-free path runs uncompiled
   logging_steps: 10
   eval_strategy: steps
   eval_steps: 100
