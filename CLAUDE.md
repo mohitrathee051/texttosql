@@ -10,7 +10,10 @@ optionally against a big model served by Groq.
 - Text-to-SQL: fine-tune `Qwen2.5-Coder-0.5B-Instruct` (4-bit) with Unsloth + QLoRA on
   Spider 1.0, fully on the local GPU. Configs must stay 4 GB-VRAM safe.
 - Python 3.11 in a uv venv at `.venv/`. Local model: `models/qwen2.5-coder-0.5b-instruct-4bit`.
-- Training and inference are **100% local**. No OpenAI or Anthropic API keys are needed or available.
+- Inference and evaluation are **100% local**. Training runs either locally (GTX 1650: ~8 h for the
+  0.5B, 155 tokens/s) or on a free Google Colab T4 through the VS Code Colab extension
+  (`notebooks/colab_train_sft.ipynb`, `configs/*_colab.yaml`: same settings, ~24 min for the 0.5B,
+  ~3,200 tokens/s). No OpenAI or Anthropic API keys are needed or available.
 
 ### Git and GitHub
 - Repo: https://github.com/mohitrathee051/texttosql, branch `main`,
@@ -150,10 +153,23 @@ notebooks/, tests/
     hard 44.8 / extra 45.8), mean 4.42 s/q (3x slower), ~76 min, peak 1.19 GB allocated.
     179 `no_such_column` (133 wrong alias), 189 wrong results. JOIN 47.5%, no JOIN 73.2%.
     Some "wrong" results are Spider gold quirks (e.g. gold uses a column named `average`).
-- **Phase 3: QLoRA SFT** on Spider train.
+  - Groq baseline: `python -m text2sql.baseline_api` (default `openai/gpt-oss-120b`, run
+    `groq_gpt-oss-120b`). Free plan per model: 30 RPM, 1K RPD, 8K TPM, **200K TPD**; cached
+    prompt tokens don't count. ~500 dev questions per day, so the run stops and is resumed the
+    next day with the same command; it scores once all 1,034 are answered.
+- **Phase 3: QLoRA SFT.** `python -m text2sql.train_sft --config <yaml> [--dry-run]`. Targets are
+  gold SQL through `prompts.normalize_sql` (whitespace only, verified to give identical results on
+  all 9,693 train+dev queries); loss on the SQL only; 8,574 of 8,659 train examples kept at 2048
+  tokens (82 too long, 3 broken gold). `padding_free: false` (batch 1 has no padding).
+  - **SFT 0.5B (`results/sft_0.5b_colab`, trained on Colab T4, 1 epoch, 536 steps, 23.6 min):
+    603/1,034 = 58.3%** (easy 79.4 / medium 58.5 / hard 51.7 / extra 33.1), mean 1.58 s/q.
+    +14.2 points over the untuned 0.5B (215 fixed, 68 broken); 4.8 below the untuned 1.5B but
+    2.8x faster, and better on hard (51.7 vs 44.8). Still 204 `no_such_column` (131 wrong alias).
+    Eval loss flattens after ~step 300 (0.31 -> 0.30) while train loss keeps falling (0.40 -> 0.10).
 - **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
-Current status: Phases 0 and 1 done; Phase 2 local baselines done (0.5B 44.1%, 1.5B 63.1%).
-Next: `train_sft.py` (Phase 3, 0.5B first); optional Groq baseline (`baseline_api.py`).
+Current status: Phases 0-1 done; Phase 2 local baselines done (0.5B 44.1%, 1.5B 63.1%), Groq
+baseline half done (508/1,034, daily token cap); Phase 3 SFT 0.5B done (58.3%).
+Next: SFT 1.5B on Colab, finish the Groq run, then Phase 4 error analysis.

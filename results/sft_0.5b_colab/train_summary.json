@@ -1,0 +1,126 @@
+{
+  "run_name": "sft_0.5b_colab",
+  "dry_run": false,
+  "resumed": false,
+  "config_file": "configs/sft_0.5b_colab.yaml",
+  "config": {
+    "run_name": "sft_0.5b_colab",
+    "seed": 3407,
+    "model": {
+      "name": "unsloth/Qwen2.5-Coder-0.5B-Instruct-bnb-4bit",
+      "max_seq_length": 2048,
+      "load_in_4bit": true,
+      "dtype": "float16"
+    },
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "use_gradient_checkpointing": "unsloth",
+      "use_rslora": false
+    },
+    "data": {
+      "spider_dir": "data/raw/spider",
+      "train_files": [
+        "train_spider.json",
+        "train_others.json"
+      ],
+      "eval_file": "dev.json",
+      "eval_subset": 100,
+      "schema_format": "ddl",
+      "drop_overlong": true,
+      "train_on_completions_only": true
+    },
+    "training": {
+      "output_dir": "outputs/sft_0.5b_colab",
+      "num_train_epochs": 1,
+      "max_steps": -1,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 16,
+      "per_device_eval_batch_size": 1,
+      "learning_rate": 0.0002,
+      "lr_scheduler_type": "cosine",
+      "warmup_steps": 0.03,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "optim": "adamw_8bit",
+      "fp16": true,
+      "bf16": false,
+      "packing": false,
+      "padding_free": false,
+      "logging_steps": 10,
+      "eval_strategy": "steps",
+      "eval_steps": 100,
+      "save_strategy": "steps",
+      "save_steps": 100,
+      "save_total_limit": 2,
+      "dataloader_num_workers": 2,
+      "report_to": "wandb"
+    },
+    "wandb": {
+      "project": "text2sql-spider",
+      "tags": [
+        "qlora",
+        "sft",
+        "0.5b",
+        "colab-t4"
+      ]
+    }
+  },
+  "base_model": "unsloth/Qwen2.5-Coder-0.5B-Instruct-bnb-4bit",
+  "adapter_dir": "outputs/sft_0.5b_colab/final",
+  "prompt_version": "v1-ddl",
+  "target_format": "gold SQL through prompts.normalize_sql",
+  "data": {
+    "train": {
+      "total": 8659,
+      "dropped_gold_fails": 3,
+      "dropped_overlong": 82,
+      "kept": 8574,
+      "tokens": 4441924,
+      "answer_tokens": 298948,
+      "max_tokens": 1665
+    },
+    "eval": {
+      "total": 100,
+      "dropped_gold_fails": 0,
+      "dropped_overlong": 0,
+      "kept": 100,
+      "tokens": 40032,
+      "answer_tokens": 3168,
+      "max_tokens": 953
+    },
+    "train_rows_used": 8574,
+    "eval_split": "dev.json"
+  },
+  "global_steps": 536,
+  "epochs": 1.0,
+  "train_loss": 0.1527,
+  "final_eval_loss": 0.3061,
+  "train_runtime_s": 1415.5,
+  "tokens_seen": 4441924,
+  "tokens_per_s": 3138.2,
+  "tokens_per_s_after_step1": 3203.3,
+  "peak_vram_allocated_gb": 2.375,
+  "peak_vram_reserved_gb": 2.615,
+  "gpu": "Tesla T4",
+  "gpu_total_gb": 14.56,
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "unsloth": "2026.12.5",
+    "transformers": "5.17.0",
+    "trl": "1.15.0",
+    "peft": "0.22.0"
+  },
+  "finished_utc": "2026-12-09T21:51:27+00:00"
+}

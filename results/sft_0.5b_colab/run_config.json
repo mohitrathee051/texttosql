@@ -1,0 +1,19 @@
+{
+  "model": "models/qwen2.5-coder-0.5b-instruct-4bit",
+  "adapter": "outputs/sft_0.5b_colab/final",
+  "split": "dev",
+  "prompt_version": "v1-ddl",
+  "max_new_tokens": 256,
+  "max_seq_length": 2048,
+  "decoding": "greedy, repetition_penalty=1.0",
+  "batch_size": 1,
+  "load_in_4bit": true,
+  "dtype": "float16",
+  "gpu": "NVIDIA GeForce GTX 1650",
+  "torch": "2.14.1+cu130",
+  "peak_vram_allocated_gb": 0.55,
+  "finished_utc": "2026-12-09T22:29:47+00:00",
+  "python": "3.11.17",
+  "n_examples": 1034,
+  "generation_seconds_total": 1633.3
+}
