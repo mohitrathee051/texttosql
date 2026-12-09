@@ -66,6 +66,11 @@ cp .env.example .env   # then fill in your keys
 
 # 5. Tests
 pytest
+
+# 6. Evaluation checker: score the gold SQL against itself (must print 100%)
+python -m text2sql.evaluate --self-check
+#    ...and score a predictions file (format documented in src/text2sql/evaluate.py)
+python -m text2sql.evaluate --pred results/<run>/predictions.jsonl
 ```
 
 _Training, evaluation and demo commands will be added as each phase lands._

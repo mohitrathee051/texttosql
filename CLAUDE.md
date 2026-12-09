@@ -93,8 +93,9 @@ data/raw/spider/       Spider 1.0 (gitignored): train_spider/train_others/dev/te
                        tables.json, database/<db_id>/<db_id>.sqlite, test_database/
 data/processed/        derived datasets (gitignored)
 models/                local model downloads (gitignored): qwen2.5-coder-0.5b-instruct-4bit/
-scripts/               check_gpu.py, test_model.py, download_data.py
-src/text2sql/          prompts, db_utils, evaluate, baseline_api, train_sft, infer (stubs: see docstrings)
+scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
+src/text2sql/          db_utils, hardness, evaluate (Phase 1, done); prompts, baseline_api,
+                       train_sft, infer (stubs: see docstrings)
 configs/               sft_0.5b.yaml, sft_1.5b.yaml
 results/               metrics JSON + charts (committed: these are the portfolio output)
 outputs/               checkpoints / adapters (gitignored)
@@ -122,8 +123,17 @@ notebooks/, tests/
 
 ## Plan
 
-- **Phase 1: evaluation harness.** Run predicted and gold SQL on SQLite, compare result sets,
-  timeouts, error categories, Spider hardness breakdown.
+- **Phase 1: evaluation harness. DONE.** `python -m text2sql.evaluate --pred <file>` (format in
+  `evaluate.py`) or `--self-check`. Writes `results/<run>/metrics.json` + `per_example.jsonl`.
+  - Comparison follows the Spider test-suite rules: multiset of rows, order only if gold has
+    ORDER BY, column permutations allowed, floats rounded to 6 decimals.
+  - `hardness.py` reproduces the official eval_hardness rules, including its count_agg quirks
+    (NOT conditions count as aggregates, HAVING aggregates don't). Dev counts match the
+    official 248/446/174/166 exactly (pinned in tests).
+  - Gold self-check: 1,034/1,034 = 100% in about 6 s. Negative control (each question given another
+    question's gold SQL, same DB): 4.2% still "correct". These are equivalent SQL
+    (`> 2013` vs `>= 2014`) or coincidences (two different counts that both equal 2), a known
+    limit of execution accuracy that affects all models equally.
 - **Phase 2: baselines.** Untuned 0.5B / 1.5B locally; optionally a big model via Groq (only if
   `GROQ_API_KEY` is set). Record accuracy, latency and, for Groq, cost.
 - **Phase 3: QLoRA SFT** on Spider train.
@@ -131,4 +141,6 @@ notebooks/, tests/
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
-Current status: environment and skeleton done (Phase 0). Phase 1 not started.
+Current status: Phase 0 (environment) and Phase 1 (evaluation harness) done. Next: Phase 2,
+which needs `prompts.py` (schema DDL + chat prompt + SQL extraction) and `infer.py` to produce
+predictions for the untuned 0.5B / 1.5B and the Groq model.
