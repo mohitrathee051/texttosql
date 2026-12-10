@@ -1,0 +1,62 @@
+# QLoRA SFT: Qwen2.5-Coder-1.5B-Instruct on Spider, trained on a Google Colab T4
+# (notebooks/colab_train_sft.ipynb). Identical to sft_1.5b.yaml except the run name, so the
+# adapter is comparable with a local run. The T4 is Turing too: no bf16.
+# Hardware target: GTX 1650 4 GB (sm_75): 4-bit NF4, fp16 only, batch 1 + grad accumulation.
+# Before a full run, do a 20-step dry run (--dry-run) and check peak VRAM.
+# If it OOMs: max_seq_length 1024 (drops 11.8% of train_spider, the largest schemas),
+# or keep 1536 and use a compact schema format.
+run_name: sft_1.5b_colab
+seed: 3407
+
+model:
+  name: unsloth/Qwen2.5-Coder-1.5B-Instruct
+  max_seq_length: 1536        # keeps 97.7% of train_spider; every dev example is < 1024
+  load_in_4bit: true
+  dtype: float16              # never bfloat16 on Turing
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0                # 0 enables Unsloth's fast LoRA path
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  use_gradient_checkpointing: unsloth
+  use_rslora: false
+
+data:
+  spider_dir: data/raw/spider
+  train_files: [train_spider.json, train_others.json]   # 8,659 examples
+  eval_file: dev.json
+  eval_subset: 100            # dev examples for eval loss during training (monitoring only)
+  schema_format: ddl
+  drop_overlong: true         # drop (never truncate) examples longer than max_seq_length
+  train_on_completions_only: true
+
+training:
+  output_dir: outputs/sft_1.5b_colab
+  num_train_epochs: 1
+  max_steps: -1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16   # effective batch 16
+  per_device_eval_batch_size: 1
+  learning_rate: 1.0e-4             # lower than 0.5B: larger model, same data
+  lr_scheduler_type: cosine
+  warmup_steps: 0.03          # a float < 1 is a fraction of all steps (transformers 5)
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: adamw_8bit
+  fp16: true
+  bf16: false
+  packing: false
+  padding_free: false         # batch 1 has no padding; Unsloth's padding-free path runs uncompiled
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 100
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 2
+  dataloader_num_workers: 2
+  report_to: wandb
+
+wandb:
+  project: text2sql-spider
+  tags: [qlora, sft, 1.5b, colab-t4]

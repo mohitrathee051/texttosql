@@ -97,9 +97,10 @@ data/raw/spider/       Spider 1.0 (gitignored): train_spider/train_others/dev/te
 data/processed/        derived datasets (gitignored)
 models/                local model downloads (gitignored): qwen2.5-coder-0.5b-instruct-4bit/
 scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
-src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer (Phase 2);
-                       baseline_api, train_sft (stubs: see docstrings)
-configs/               sft_0.5b.yaml, sft_1.5b.yaml
+src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer, baseline_api
+                       (Phase 2); train_sft (Phase 3)
+configs/               sft_0.5b.yaml, sft_1.5b.yaml (laptop); sft_0.5b_colab.yaml,
+                       sft_1.5b_colab.yaml (Colab T4, same settings)
 results/               metrics JSON + charts (committed: these are the portfolio output)
 outputs/               checkpoints / adapters (gitignored)
 app/                   Gradio demo (Phase 6)
