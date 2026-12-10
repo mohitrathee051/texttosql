@@ -167,10 +167,16 @@ notebooks/, tests/
     +14.2 points over the untuned 0.5B (215 fixed, 68 broken); 4.8 below the untuned 1.5B but
     2.8x faster, and better on hard (51.7 vs 44.8). Still 204 `no_such_column` (131 wrong alias).
     Eval loss flattens after ~step 300 (0.31 -> 0.30) while train loss keeps falling (0.40 -> 0.10).
+  - **SFT 1.5B (`results/sft_1.5b_colab`, Colab T4, 1 epoch, 531 steps, 40.0 min, max_seq 1536,
+    8,492 examples kept): 759/1,034 = 73.4%** (easy 87.1 / medium 77.8 / hard 57.5 / extra 57.8),
+    mean 4.64 s/q locally. +10.3 points over the untuned 1.5B (150 fixed, 43 broken), +15.1 over
+    SFT 0.5B. `no_such_column` down to 75 (51 wrong alias); 190 wrong results. JOIN 59.6%, no JOIN
+    82.4%. Eval loss 0.25 (flat from step 200), train loss 0.137. 197 questions all four local runs
+    get wrong; at least one run is right on 80.9%.
 - **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-1 done; Phase 2 local baselines done (0.5B 44.1%, 1.5B 63.1%), Groq
-baseline half done (508/1,034, daily token cap); Phase 3 SFT 0.5B done (58.3%).
-Next: SFT 1.5B on Colab, finish the Groq run, then Phase 4 error analysis.
+baseline half done (508/1,034, daily token cap); Phase 3 done (SFT 0.5B 58.3%, SFT 1.5B 73.4%).
+Next: finish the Groq run, then Phase 4 error analysis.

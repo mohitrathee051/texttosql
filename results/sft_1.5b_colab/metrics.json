@@ -1,0 +1,68 @@
+{
+  "run_name": "sft_1.5b_colab",
+  "split": "dev",
+  "created_utc": "2026-12-10T11:40:38+00:00",
+  "n_evaluated": 1034,
+  "n_in_split": 1034,
+  "execution_accuracy": 0.734,
+  "n_correct": 759,
+  "by_hardness": {
+    "easy": {
+      "n": 248,
+      "correct": 216,
+      "accuracy": 0.871
+    },
+    "medium": {
+      "n": 446,
+      "correct": 347,
+      "accuracy": 0.778
+    },
+    "hard": {
+      "n": 174,
+      "correct": 100,
+      "accuracy": 0.5747
+    },
+    "extra": {
+      "n": 166,
+      "correct": 96,
+      "accuracy": 0.5783
+    }
+  },
+  "categories": {
+    "correct": 759,
+    "wrong_result": 190,
+    "no_such_column": 75,
+    "no_such_table": 6,
+    "ambiguous_column": 2,
+    "other_error": 2
+  },
+  "latency_s": {
+    "mean": 4.6416,
+    "p50": 3.9577,
+    "p95": 8.8595,
+    "n": 1034
+  },
+  "tokens": {
+    "input_tokens": 385021,
+    "output_tokens": 29493
+  },
+  "settings": {
+    "model": "unsloth/Qwen2.5-Coder-1.5B-Instruct",
+    "adapter": "outputs/sft_1.5b_colab/final",
+    "split": "dev",
+    "prompt_version": "v1-ddl",
+    "max_new_tokens": 256,
+    "max_seq_length": 2048,
+    "decoding": "greedy, repetition_penalty=1.0",
+    "batch_size": 1,
+    "load_in_4bit": true,
+    "dtype": "float16",
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "torch": "2.14.1+cu130",
+    "peak_vram_allocated_gb": 1.297,
+    "finished_utc": "2026-12-10T11:40:32+00:00",
+    "python": "3.11.17",
+    "n_examples": 1034,
+    "generation_seconds_total": 4799.4
+  }
+}
