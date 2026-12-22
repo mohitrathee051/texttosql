@@ -1,0 +1,86 @@
+{
+  "run_name": "sft_1.5b_colab_resample",
+  "split": "dev",
+  "created_utc": "2026-12-22T07:55:26+00:00",
+  "n_evaluated": 1034,
+  "n_in_split": 1034,
+  "execution_accuracy": 0.7563,
+  "n_correct": 782,
+  "by_hardness": {
+    "easy": {
+      "n": 248,
+      "correct": 216,
+      "accuracy": 0.871
+    },
+    "medium": {
+      "n": 446,
+      "correct": 357,
+      "accuracy": 0.8004
+    },
+    "hard": {
+      "n": 174,
+      "correct": 110,
+      "accuracy": 0.6322
+    },
+    "extra": {
+      "n": 166,
+      "correct": 99,
+      "accuracy": 0.5964
+    }
+  },
+  "categories": {
+    "correct": 782,
+    "wrong_result": 221,
+    "no_such_column": 27,
+    "no_such_table": 2,
+    "ambiguous_column": 1,
+    "other_error": 1
+  },
+  "latency_s": {
+    "mean": 5.5465,
+    "p50": 4.1379,
+    "p95": 13.625,
+    "n": 1034
+  },
+  "tokens": {
+    "input_tokens": 455959,
+    "output_tokens": 37396
+  },
+  "settings": {
+    "model": "unsloth/Qwen2.5-Coder-1.5B-Instruct",
+    "adapter": "outputs/sft_1.5b_colab/final",
+    "split": "dev",
+    "prompt_version": "v1-ddl",
+    "max_new_tokens": 256,
+    "max_seq_length": 2048,
+    "load_in_4bit": true,
+    "dtype": "float16",
+    "batch_size": 1,
+    "self_correction": {
+      "source_run": "sft_1.5b_colab",
+      "method": "resample",
+      "max_rounds": 3,
+      "temperature": 0.7,
+      "seed": 0,
+      "correction_version": "v1-error-hint"
+    },
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "torch": "2.14.1+cu130",
+    "peak_vram_allocated_gb": 1.296,
+    "finished_utc": "2026-12-22T07:55:18+00:00"
+  },
+  "self_correction": {
+    "failed_before": 85,
+    "now_correct": 23,
+    "now_runs_but_wrong": 31,
+    "still_failing": 31,
+    "n_correct_before": 759,
+    "accuracy_before": 0.734,
+    "correct_by_round": {
+      "1": 14,
+      "2": 5,
+      "3": 4
+    },
+    "retry_seconds_mean": 11.01
+  }
+}

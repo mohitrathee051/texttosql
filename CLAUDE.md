@@ -183,7 +183,7 @@ notebooks/, tests/
     SFT 0.5B. `no_such_column` down to 75 (51 wrong alias); 190 wrong results. JOIN 59.6%, no JOIN
     82.4%. Eval loss 0.25 (flat from step 200), train loss 0.137. 197 questions all four local runs
     get wrong; at least one run is right on 80.9%.
-- **Phase 4: error analysis and improvements.** Code done, GPU runs pending.
+- **Phase 4: error analysis and improvements.**
   - `python -m text2sql.self_correct --from-run sft_1.5b_colab [--method resample] [--limit 5]`:
     retries only SQL that SQLite refuses to run (85 of 1,034 for SFT 1.5B), up to 3 rounds, same
     model and adapter. `feedback` shows the error plus a schema hint ("T2 is the table ..., the column
@@ -191,6 +191,12 @@ notebooks/, tests/
     Never reads gold before scoring. Accuracy can't drop (failing SQL is already wrong); ceiling
     844/1,034 = 81.6%. Writes `results/<run>_<method>/`; latency includes the retries.
     Empty results are not retried: 44 correct vs 46 wrong, no signal.
+  - **Results on SFT 1.5B (73.4% before), one seed each: `resample` 782/1,034 = 75.6%** (23 of 85
+    fixed, mean 5.55 s/q, p95 13.6 s), `feedback` 773 = 74.8% (14 fixed, mean 5.87 s/q). The error
+    message did not help: with feedback the model repeated its previous SQL in 84 of 191 attempts
+    (44%), against 37 of 181 (20%) for resample. It was only trained on single-turn prompts.
+    Difference is borderline (10 fixed by both, 4 only feedback, 13 only resample; exact McNemar
+    p = 0.049), and feedback's first retry is greedy while resample's is sampled.
   - `python -m text2sql.error_analysis --run <run> [--compare <run>]` (CPU, seconds): types of wrong
     answers in `results/<run>/error_analysis.{json,md}`. SFT 1.5B, 275 wrong: 85 SQL errors,
     51 wrong tables, 33 structure, 30 filter, 22 output columns, 22 value case ('Cat' vs 'cat'),
@@ -201,5 +207,5 @@ notebooks/, tests/
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
-SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 code done. Next: run self_correct (feedback, resample) on
-the GPU.
+SFT: 0.5B 58.3%, 1.5B 73.4%. SFT 1.5B + resample on SQL errors: 75.6%.
+Next: decide on the value-case fix, then Phase 5 GRPO.
