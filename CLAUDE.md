@@ -101,7 +101,8 @@ data/processed/        derived datasets (gitignored)
 models/                local model downloads (gitignored): qwen2.5-coder-0.5b-instruct-4bit/
 scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
 src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer, baseline_api
-                       (Phase 2); train_sft (Phase 3); self_correct, error_analysis (Phase 4)
+                       (Phase 2); train_sft (Phase 3); self_correct, value_fix,
+                       error_analysis (Phase 4)
 configs/               sft_0.5b.yaml, sft_1.5b.yaml (laptop); sft_0.5b_colab.yaml,
                        sft_1.5b_colab.yaml (Colab T4, same settings)
 results/               metrics JSON + charts (committed: these are the portfolio output)
@@ -201,11 +202,16 @@ notebooks/, tests/
     answers in `results/<run>/error_analysis.{json,md}`. SFT 1.5B, 275 wrong: 85 SQL errors,
     51 wrong tables, 33 structure, 30 filter, 22 output columns, 22 value case ('Cat' vs 'cat'),
     12 DISTINCT. world_1 (61) and car_1 (49) are 40% of all errors.
-  - Idea, measured but not implemented: replacing a filter value by the database's own spelling when
-    only the case differs fixes 12 (SFT 1.5B), 12 (Groq) and 11 (base 1.5B) questions and breaks none.
+  - `python -m text2sql.value_fix --from-run <run>` (CPU, 0.7 ms/question, any run): when a filter value
+    differs from the database only in upper/lower case and has exactly one spelling there, use that
+    spelling. Writes `results/<run>_values/`. Fixed / broken: SFT 1.5B 12 / 0 (74.6%), **SFT 1.5B +
+    resample 14 / 0 (796/1,034 = 77.0%, best local result)**, Groq 12 / 0 (831 = 80.4%).
+    Always compare like with like: 77.0% goes against Groq's 80.4%, not its raw 79.2%.
+  - These steps were chosen by looking at dev errors, so dev is slightly optimistic for them. The Spider
+    test split (2,147 questions) is still untouched: use it once, for the final numbers.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
-SFT: 0.5B 58.3%, 1.5B 73.4%. SFT 1.5B + resample on SQL errors: 75.6%.
-Next: decide on the value-case fix, then Phase 5 GRPO.
+SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 done: SFT 1.5B + resample +
+value fix 77.0% (Groq + value fix 80.4%). Next: Phase 5 GRPO.

@@ -1,0 +1,27 @@
+{
+  "provider": "groq",
+  "base_url": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-120b",
+  "split": "dev",
+  "prompt_version": "v1-ddl",
+  "max_tokens": 1024,
+  "reasoning_effort": null,
+  "temperature": 0,
+  "price_in_usd_per_m": null,
+  "price_out_usd_per_m": null,
+  "rate_limits": {
+    "limit-requests": "1000",
+    "limit-tokens": "8000"
+  },
+  "finished_utc": "2026-12-22T06:14:29+00:00",
+  "python": "3.11.18",
+  "n_examples": 1034,
+  "request_seconds_total": 720.8,
+  "value_fix": {
+    "source_run": "groq_gpt-oss-120b",
+    "changed": 12,
+    "fixed": 12,
+    "broken": 0,
+    "ms_per_question": 0.8
+  }
+}
