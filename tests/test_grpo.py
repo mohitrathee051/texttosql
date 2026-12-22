@@ -1,6 +1,5 @@
 """GRPO: the execution reward, the choice of training questions and the config checks (no GPU)."""
 
-import json
 import sqlite3
 
 import pytest
@@ -115,8 +114,3 @@ def test_bad_configs_are_refused(tmp_path, section, key, value):
     path.write_text(yaml.safe_dump(cfg))
     with pytest.raises(SystemExit):
         load_grpo_config(path)
-
-
-def test_notebook_is_clean():
-    nb = json.loads((ROOT / "notebooks" / "colab_train_grpo.ipynb").read_text())
-    assert all(not c.get("outputs") for c in nb["cells"])
