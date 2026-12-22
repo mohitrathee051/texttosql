@@ -54,7 +54,7 @@ DEFAULT_TEMPERATURE = 0.7
 
 # ---------------------------------------------------------------- hints from the schema
 
-def _tables_by_alias(sql: str) -> dict[str, set[str]]:
+def tables_by_alias(sql: str) -> dict[str, set[str]]:
     """Lower-case alias (and table name) -> tables it stands for. Subqueries may reuse an alias."""
     try:
         tree = sqlglot.parse_one(sql, read="sqlite")
@@ -72,7 +72,7 @@ def _simplify(name: str) -> str:
 
 def _column_hint(name: str, sql: str, columns: dict[str, list[str]]) -> str:
     qualifier, _, column = name.rpartition(".")
-    aliases = _tables_by_alias(sql)
+    aliases = tables_by_alias(sql)
     used = set().union(*aliases.values()) if aliases else set()
     owners = [t for t, cols in columns.items() if column.lower() in (c.lower() for c in cols)]
     owner_used = any(t.lower() in used for t in owners)
