@@ -101,7 +101,7 @@ data/processed/        derived datasets (gitignored)
 models/                local model downloads (gitignored): qwen2.5-coder-0.5b-instruct-4bit/
 scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
 src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer, baseline_api
-                       (Phase 2); train_sft (Phase 3)
+                       (Phase 2); train_sft (Phase 3); self_correct, error_analysis (Phase 4)
 configs/               sft_0.5b.yaml, sft_1.5b.yaml (laptop); sft_0.5b_colab.yaml,
                        sft_1.5b_colab.yaml (Colab T4, same settings)
 results/               metrics JSON + charts (committed: these are the portfolio output)
@@ -183,9 +183,23 @@ notebooks/, tests/
     SFT 0.5B. `no_such_column` down to 75 (51 wrong alias); 190 wrong results. JOIN 59.6%, no JOIN
     82.4%. Eval loss 0.25 (flat from step 200), train loss 0.137. 197 questions all four local runs
     get wrong; at least one run is right on 80.9%.
-- **Phase 4: error analysis and improvements.** Schema formatting, self-correction on SQL errors.
+- **Phase 4: error analysis and improvements.** Code done, GPU runs pending.
+  - `python -m text2sql.self_correct --from-run sft_1.5b_colab [--method resample] [--limit 5]`:
+    retries only SQL that SQLite refuses to run (85 of 1,034 for SFT 1.5B), up to 3 rounds, same
+    model and adapter. `feedback` shows the error plus a schema hint ("T2 is the table ..., the column
+    name is in the table singer"); `resample` is the control (same question, sampling, no error).
+    Never reads gold before scoring. Accuracy can't drop (failing SQL is already wrong); ceiling
+    844/1,034 = 81.6%. Writes `results/<run>_<method>/`; latency includes the retries.
+    Empty results are not retried: 44 correct vs 46 wrong, no signal.
+  - `python -m text2sql.error_analysis --run <run> [--compare <run>]` (CPU, seconds): types of wrong
+    answers in `results/<run>/error_analysis.{json,md}`. SFT 1.5B, 275 wrong: 85 SQL errors,
+    51 wrong tables, 33 structure, 30 filter, 22 output columns, 22 value case ('Cat' vs 'cat'),
+    12 DISTINCT. world_1 (61) and car_1 (49) are 40% of all errors.
+  - Idea, measured but not implemented: replacing a filter value by the database's own spelling when
+    only the case differs fixes 12 (SFT 1.5B), 12 (Groq) and 11 (base 1.5B) questions and breaks none.
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
-SFT: 0.5B 58.3%, 1.5B 73.4%. Next: Phase 4 error analysis.
+SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 code done. Next: run self_correct (feedback, resample) on
+the GPU.
