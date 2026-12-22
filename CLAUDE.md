@@ -70,8 +70,11 @@ optionally against a big model served by Groq.
 
 ## Environment
 
-- Native Ubuntu 26.04 (not WSL). Driver 580.178.04, CUDA 13.0. `gcc` is required:
+- Native Ubuntu 26.04 (not WSL). Driver 580.196.07, CUDA 13.0. `gcc` is required:
   Triton compiles a C launcher at runtime, and Unsloth's kernels fail without it.
+  After a kernel upgrade, `apt upgrade` can hold back the matching NVIDIA module (phased update),
+  leaving `nvidia-smi` failing. Fix: `sudo apt install linux-modules-nvidia-580-open-generic-hwe-26.04
+  nvidia-driver-580-open`, reboot, then `python scripts/check_gpu.py`.
 - `uv` venv at `.venv/` with Python 3.11. Run things with `.venv/bin/python` or activate it.
 - PyTorch **2.14.1+cu130** from the PyTorch index (its arch list includes sm_75). unsloth
   2026.12.5 requires `torch<2.15`. Do not upgrade torch casually.
@@ -158,6 +161,13 @@ notebooks/, tests/
     `groq_gpt-oss-120b`). Free plan per model: 30 RPM, 1K RPD, 8K TPM, **200K TPD**; cached
     prompt tokens don't count. ~500 dev questions per day, so the run stops and is resumed the
     next day with the same command; it scores once all 1,034 are answered.
+  - **Groq gpt-oss-120b (`results/groq_gpt-oss-120b`): 819/1,034 = 79.2%** (easy 91.1 / medium
+    80.3 / hard 73.6 / extra 64.5), mean 0.70 s/q over the network, free tier ($0), 468K input +
+    163K output tokens, spread over 3 days of free quota. Only 1 execution error (0 `no_such_column`);
+    214 wrong results. JOIN 68.6%, no JOIN 86.1%. Versus SFT 1.5B: Groq right / ours wrong 151,
+    ours right / Groq wrong 91. Many of Groq's misses are style differences from Spider gold
+    (adds DISTINCT, CASTs text numbers, NOT EXISTS over both friend columns, extra columns): the
+    fine-tuned model has learned Spider's conventions, which is part of its gain.
 - **Phase 3: QLoRA SFT.** `python -m text2sql.train_sft --config <yaml> [--dry-run]`. Targets are
   gold SQL through `prompts.normalize_sql` (whitespace only, verified to give identical results on
   all 9,693 train+dev queries); loss on the SQL only; 8,574 of 8,659 train examples kept at 2048
@@ -177,6 +187,5 @@ notebooks/, tests/
 - **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
-Current status: Phases 0-1 done; Phase 2 local baselines done (0.5B 44.1%, 1.5B 63.1%), Groq
-baseline half done (508/1,034, daily token cap); Phase 3 done (SFT 0.5B 58.3%, SFT 1.5B 73.4%).
-Next: finish the Groq run, then Phase 4 error analysis.
+Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
+SFT: 0.5B 58.3%, 1.5B 73.4%. Next: Phase 4 error analysis.

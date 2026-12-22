@@ -1,0 +1,66 @@
+{
+  "run_name": "groq_gpt-oss-120b",
+  "split": "dev",
+  "created_utc": "2026-12-22T06:14:39+00:00",
+  "n_evaluated": 1034,
+  "n_in_split": 1034,
+  "execution_accuracy": 0.7921,
+  "n_correct": 819,
+  "by_hardness": {
+    "easy": {
+      "n": 248,
+      "correct": 226,
+      "accuracy": 0.9113
+    },
+    "medium": {
+      "n": 446,
+      "correct": 358,
+      "accuracy": 0.8027
+    },
+    "hard": {
+      "n": 174,
+      "correct": 128,
+      "accuracy": 0.7356
+    },
+    "extra": {
+      "n": 166,
+      "correct": 107,
+      "accuracy": 0.6446
+    }
+  },
+  "categories": {
+    "correct": 819,
+    "wrong_result": 214,
+    "syntax_error": 1
+  },
+  "latency_s": {
+    "mean": 0.6971,
+    "p50": 0.6382,
+    "p95": 1.2884,
+    "n": 1034
+  },
+  "tokens": {
+    "input_tokens": 467964,
+    "output_tokens": 163322
+  },
+  "settings": {
+    "provider": "groq",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "split": "dev",
+    "prompt_version": "v1-ddl",
+    "max_tokens": 1024,
+    "reasoning_effort": null,
+    "temperature": 0,
+    "price_in_usd_per_m": null,
+    "price_out_usd_per_m": null,
+    "rate_limits": {
+      "limit-requests": "1000",
+      "limit-tokens": "8000"
+    },
+    "finished_utc": "2026-12-22T06:14:29+00:00",
+    "python": "3.11.18",
+    "n_examples": 1034,
+    "request_seconds_total": 720.8
+  }
+}
