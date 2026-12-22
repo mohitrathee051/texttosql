@@ -6,6 +6,7 @@ across models is only fair if the prompt is held constant.
 
     build_messages(schema, question)        -> chat messages (system + user)
     build_messages(schema, question, sql)   -> same + the gold SQL as the assistant turn (for SFT)
+    build_correction_messages(...)          -> same prompt + the failed SQL and its error (Phase 4)
     extract_sql(model_output)               -> the single SQL statement inside a response
 
 Schema format (v1): the database's CREATE TABLE statements from sqlite_master
@@ -41,6 +42,19 @@ def build_messages(schema: str, question: str, sql: str | None = None) -> list[d
     if sql is not None:
         messages.append({"role": "assistant", "content": sql})
     return messages
+
+
+CORRECTION_VERSION = "v1-error-hint"
+
+
+def build_correction_messages(schema: str, question: str, failed_sql: str, error: str,
+                              hint: str = "") -> list[dict]:
+    """The original conversation, then the SQL that failed and what SQLite said about it."""
+    feedback = f"SQLite could not run that query.\nError: {error}\n"
+    if hint:
+        feedback += f"Hint: {hint}\n"
+    feedback += "Reply with the corrected SQLite query and nothing else."
+    return build_messages(schema, question, failed_sql) + [{"role": "user", "content": feedback}]
 
 
 _FENCE = re.compile(r"```[ \t]*(?:sql|sqlite)?[ \t]*\n?(.*?)(?:```|$)", flags=re.S | re.I)

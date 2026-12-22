@@ -72,8 +72,17 @@ def load_model(model_name: str, adapter: str | None, max_seq_length: int):
     return model, tokenizer
 
 
-def generate_one(model, tokenizer, messages: list[dict], max_new_tokens: int) -> dict:
+def generate_one(model, tokenizer, messages: list[dict], max_new_tokens: int,
+                 temperature: float = 0.0, seed: int = 0) -> dict:
+    """One response. Greedy by default; temperature > 0 samples (used by self_correct.py)."""
     import torch
+
+    if temperature > 0:
+        # Explicit values: a None here would be filled from the model's generation_config (top_k 20, top_p 0.8).
+        decoding = {"do_sample": True, "temperature": temperature, "top_p": 0.95, "top_k": 0}
+        torch.manual_seed(seed)
+    else:
+        decoding = {"do_sample": False, "temperature": None, "top_p": None, "top_k": None}
 
     start = time.perf_counter()
     enc = tokenizer.apply_chat_template(messages, add_generation_prompt=True,
@@ -85,8 +94,7 @@ def generate_one(model, tokenizer, messages: list[dict], max_new_tokens: int) ->
             input_ids=input_ids,
             attention_mask=attention_mask,
             max_new_tokens=max_new_tokens,
-            do_sample=False,
-            temperature=None, top_p=None, top_k=None,  # unset the sampling defaults
+            **decoding,
             repetition_penalty=1.0,
             pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
         )

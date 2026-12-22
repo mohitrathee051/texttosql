@@ -86,6 +86,22 @@ def get_schema_ddl(path: Path | str) -> str:
     return "\n\n".join(clean_sql(sql) + ";" for (sql,) in rows)
 
 
+def get_columns(path: Path | str) -> dict[str, list[str]]:
+    """Table name -> column names, both as spelled in the database."""
+    con = connect_readonly(path)
+    try:
+        rows = con.execute(
+            "SELECT m.name, c.name FROM sqlite_master AS m JOIN pragma_table_info(m.name) AS c "
+            "WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%' ORDER BY m.rowid, c.cid"
+        ).fetchall()
+    finally:
+        con.close()
+    columns: dict[str, list[str]] = {}
+    for table, column in rows:
+        columns.setdefault(table, []).append(column)
+    return columns
+
+
 def classify_error(message: str) -> str:
     """Map a SQLite error message to one of ERROR_CATEGORIES."""
     m = message.lower()
