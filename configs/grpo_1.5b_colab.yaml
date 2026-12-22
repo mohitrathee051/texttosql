@@ -1,0 +1,50 @@
+# GRPO with an execution reward: continues the SFT 1.5B adapter on a Google Colab T4
+# (notebooks/colab_train_grpo.ipynb). The T4 is Turing: fp16 only, no bf16.
+# One step = 8 questions x 8 sampled answers = 64 SQL queries executed.
+# If it runs out of memory: lower data.max_prompt_tokens first.
+run_name: grpo_1.5b_colab
+seed: 3407
+
+model:
+  sft_adapter: outputs/sft_1.5b_colab/final   # the starting point; its adapter_config names the base model
+  max_seq_length: 1280        # max_prompt_tokens + max_completion_length, with room to spare
+  load_in_4bit: true
+  dtype: float16              # never bfloat16 on Turing
+  use_gradient_checkpointing: unsloth
+
+data:
+  spider_dir: data/raw/spider
+  train_files: [train_spider.json]  # the train_others.json databases have no rows: nothing to compare
+  hardness: [medium, hard, extra]   # easy questions are mostly right already: nothing to learn
+  max_prompt_tokens: 1024
+  schema_format: ddl
+  drop_overlong: true
+
+training:
+  output_dir: outputs/grpo_1.5b_colab
+  max_steps: 200                    # 1,600 questions
+  num_generations: 8                # answers per question
+  per_device_train_batch_size: 8    # one question at a time through the backward pass
+  gradient_accumulation_steps: 8    # 8 questions per step
+  max_completion_length: 160        # longest gold SQL is 181 tokens, 99% are under 110
+  mask_truncated_completions: false # an answer that never ends scores 0 instead of being ignored
+  temperature: 1.0
+  loss_type: dapo
+  beta: 0.0                         # no reference model; the low learning rate keeps it near SFT
+  learning_rate: 1.0e-5             # 10x lower than SFT
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 10
+  weight_decay: 0.01
+  max_grad_norm: 0.5
+  optim: adamw_8bit
+  fp16: true
+  bf16: false
+  logging_steps: 5
+  save_strategy: steps
+  save_steps: 25                    # a lost Colab session costs at most 25 steps
+  save_total_limit: 2
+  report_to: wandb
+
+wandb:
+  project: text2sql-spider
+  tags: [grpo, 1.5b, colab-t4]

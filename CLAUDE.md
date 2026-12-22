@@ -102,9 +102,10 @@ models/                local model downloads (gitignored): qwen2.5-coder-0.5b-in
 scripts/               check_gpu.py, test_model.py, test_groq.py, download_data.py
 src/text2sql/          db_utils, hardness, evaluate (Phase 1); prompts, infer, baseline_api
                        (Phase 2); train_sft (Phase 3); self_correct, value_fix,
-                       error_analysis (Phase 4)
+                       error_analysis (Phase 4); reward, train_grpo (Phase 5)
 configs/               sft_0.5b.yaml, sft_1.5b.yaml (laptop); sft_0.5b_colab.yaml,
-                       sft_1.5b_colab.yaml (Colab T4, same settings)
+                       sft_1.5b_colab.yaml (Colab T4, same settings); grpo_1.5b_colab.yaml,
+                       grpo_0.5b.yaml (laptop, --dry-run only)
 results/               metrics JSON + charts (committed: these are the portfolio output)
 outputs/               checkpoints / adapters (gitignored)
 app/                   Gradio demo (Phase 6)
@@ -115,6 +116,8 @@ notebooks/, tests/
 
 - train_spider 7,000 + train_others 1,659 = 8,659 train; dev 1,034; test 2,147.
   166 train/dev DBs, 206 test DBs.
+- The databases of train_others.json have tables but **no rows**: fine for SFT, useless for anything
+  that compares results (every query returns nothing).
 - Token lengths (Qwen tokenizer, full CREATE TABLE DDL + question + gold SQL in chat template):
   dev max **997**; train_spider p95 1330 / p99 2180 / max 2317 (11.8% > 1024, 2.3% > 1536).
   Configs therefore use 2048 (0.5B) and 1536 (1.5B), and **drop** over-long training examples
@@ -209,9 +212,20 @@ notebooks/, tests/
     Always compare like with like: 77.0% goes against Groq's 80.4%, not its raw 79.2%.
   - These steps were chosen by looking at dev errors, so dev is slightly optimistic for them. The Spider
     test split (2,147 questions) is still untouched: use it once, for the final numbers.
-- **Phase 5: GRPO** with an execution-match reward (on a Kaggle T4, **not locally**).
+- **Phase 5: GRPO** with an execution reward, on a Colab T4 (**not locally**). Code done, not run on a
+  GPU yet. `python -m text2sql.train_grpo --config configs/grpo_1.5b_colab.yaml`
+  [`--dry-run` | `--stop-after 50` | `--resume`], notebook `notebooks/colab_train_grpo.ipynb`.
+  - Continues the SFT 1.5B LoRA (upload `outputs/sft_1.5b_colab.zip` to Colab; it is not on GitHub).
+    200 steps of 8 questions x 8 answers, lr 1e-5, no reference model (beta 0), no vLLM.
+  - `reward.py`: 1.0 right result, 0.2 runs, 0.0 error / too slow / cut off; value fix applied first.
+    4,466 of the 7,000 train_spider questions are used: no easy ones (1,694), no trivial gold results
+    (300: empty or only 0/NULL, rewarded by accident), prompts up to 1,024 tokens (527 longer).
+  - Checked on CPU with a tiny random model through Unsloth's patched trainer: it learns, and
+    stop / resume / final work. `grad_norm: nan` in the first ~3 steps is the fp16 loss scale settling.
+  - Evaluate with infer, then self_correct --method resample, then value_fix, against 73.4 / 75.6 / 77.0.
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
 SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 done: SFT 1.5B + resample +
-value fix 77.0% (Groq + value fix 80.4%). Next: Phase 5 GRPO.
+value fix 77.0% (Groq + value fix 80.4%). Phase 5 code done.
+Next: run GRPO on Colab.

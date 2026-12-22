@@ -1,0 +1,50 @@
+# GRPO on the laptop (GTX 1650, 4 GB) with the 0.5B: only meant for --dry-run, to check that the
+# whole GRPO loop works before spending Colab time. Real runs use grpo_1.5b_colab.yaml.
+# One step = 2 questions x 4 sampled answers.
+# If it runs out of memory: lower data.max_prompt_tokens first.
+run_name: grpo_0.5b
+seed: 3407
+
+model:
+  sft_adapter: outputs/sft_0.5b_colab/final   # the starting point; its adapter_config names the base model
+  max_seq_length: 768         # max_prompt_tokens + max_completion_length, with room to spare
+  load_in_4bit: true
+  dtype: float16              # never bfloat16 on Turing
+  use_gradient_checkpointing: unsloth
+
+data:
+  spider_dir: data/raw/spider
+  train_files: [train_spider.json]  # the train_others.json databases have no rows: nothing to compare
+  hardness: [medium, hard, extra]   # easy questions are mostly right already: nothing to learn
+  max_prompt_tokens: 512
+  schema_format: ddl
+  drop_overlong: true
+
+training:
+  output_dir: outputs/grpo_0.5b
+  max_steps: 200                    # 400 questions
+  num_generations: 4                # answers per question
+  per_device_train_batch_size: 4    # one question at a time through the backward pass
+  gradient_accumulation_steps: 2    # 2 questions per step
+  max_completion_length: 160        # longest gold SQL is 181 tokens, 99% are under 110
+  mask_truncated_completions: false # an answer that never ends scores 0 instead of being ignored
+  temperature: 1.0
+  loss_type: dapo
+  beta: 0.0                         # no reference model; the low learning rate keeps it near SFT
+  learning_rate: 1.0e-5             # 10x lower than SFT
+  lr_scheduler_type: constant_with_warmup
+  warmup_steps: 10
+  weight_decay: 0.01
+  max_grad_norm: 0.5
+  optim: adamw_8bit
+  fp16: true
+  bf16: false
+  logging_steps: 5
+  save_strategy: steps
+  save_steps: 25                    # a lost Colab session costs at most 25 steps
+  save_total_limit: 2
+  report_to: wandb
+
+wandb:
+  project: text2sql-spider
+  tags: [grpo, 0.5b, gtx1650]
