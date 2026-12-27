@@ -212,8 +212,8 @@ notebooks/, tests/
     Always compare like with like: 77.0% goes against Groq's 80.4%, not its raw 79.2%.
   - These steps were chosen by looking at dev errors, so dev is slightly optimistic for them. The Spider
     test split (2,147 questions) is still untouched: use it once, for the final numbers.
-- **Phase 5: GRPO** with an execution reward, on a Colab T4 (**not locally**). Code done, 1.5B run
-  pending. `python -m text2sql.train_grpo --config configs/grpo_1.5b_colab.yaml`
+- **Phase 5: GRPO** with an execution reward, on a Colab T4 (**not locally**). DONE.
+  `python -m text2sql.train_grpo --config configs/grpo_1.5b_colab.yaml`
   [`--dry-run` | `--stop-after 50` | `--resume`], notebook `notebooks/colab_train_grpo.ipynb`.
   - Continues the SFT 1.5B LoRA (upload `outputs/sft_1.5b_colab.zip` to Colab; it is not on GitHub).
     200 steps of 8 questions x 8 answers, lr 1e-5, no reference model (beta 0), no vLLM.
@@ -223,10 +223,21 @@ notebooks/, tests/
   - Laptop dry run (0.5B, 2 x 4 answers) works in fp16: 0.74 GB allocated, 37 s per step.
   - Checked on CPU with a tiny random model through Unsloth's patched trainer: it learns, and
     stop / resume / final work. `grad_norm: nan` in the first ~3 steps is the fp16 loss scale settling.
-  - Evaluate with infer, then self_correct --method resample, then value_fix, against 73.4 / 75.6 / 77.0.
+  - 1.5B run: 200 steps, 26-29 s per step (~1.6 h), peak 7.45 GB. On sampled training questions, SQL correct
+    66.1% -> 78.7% and SQL that runs 86.4% -> 94.2% (first 50 vs last 50 steps).
+  - **Results on Spider dev (one seed): no clear gain over SFT.** Fixed / broken and exact McNemar p
+    against the same step of SFT 1.5B:
+    - model only (`results/grpo_1.5b_colab`): **773/1,034 = 74.8%** vs 73.4% (61 / 47, p = 0.21), 4.63 s/q
+    - + value fix, no retries (`..._values`): 783 = 75.7% vs 74.6%, 4.63 s/q
+    - + resample (`..._resample`): 780 = 75.4% vs 75.6% (51 / 53, p = 0.92), 5.39 s/q
+    - + resample + value fix (`..._resample_values`): 790 = 76.4% vs 77.0% (48 / 54, p = 0.62)
+  - GRPO cut SQL errors from 85 to 59, the same errors resample repairs, so the gains overlap: resample
+    fixes only 7 of the 59 left (23 of 85 for SFT). Wrong tables went up (51 -> 69), extra-hard went down
+    (96 -> 92 correct). Best local result is still SFT 1.5B + resample + value fix, 77.0%.
 - **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
 SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 done: SFT 1.5B + resample +
-value fix 77.0% (Groq + value fix 80.4%). Phase 5 code done.
-Next: run GRPO on Colab.
+value fix 77.0% (Groq + value fix 80.4%). Phase 5 done: GRPO 1.5B 74.8% alone, 76.4% with resample +
+value fix, no clear gain over SFT.
+Next: Phase 6.

@@ -1,0 +1,207 @@
+{
+  "run_name": "grpo_1.5b_colab",
+  "n": 1034,
+  "n_wrong": 261,
+  "types": {
+    "wrong_tables": {
+      "total": 69,
+      "easy": 7,
+      "medium": 26,
+      "hard": 15,
+      "extra": 21
+    },
+    "no_such_column": {
+      "total": 50,
+      "easy": 0,
+      "medium": 13,
+      "hard": 16,
+      "extra": 21
+    },
+    "wrong_structure": {
+      "total": 36,
+      "easy": 1,
+      "medium": 5,
+      "hard": 15,
+      "extra": 15
+    },
+    "wrong_filter": {
+      "total": 27,
+      "easy": 2,
+      "medium": 13,
+      "hard": 8,
+      "extra": 4
+    },
+    "wrong_output": {
+      "total": 19,
+      "easy": 5,
+      "medium": 9,
+      "hard": 0,
+      "extra": 5
+    },
+    "value_case": {
+      "total": 16,
+      "easy": 4,
+      "medium": 7,
+      "hard": 5,
+      "extra": 0
+    },
+    "distinct": {
+      "total": 13,
+      "easy": 6,
+      "medium": 4,
+      "hard": 1,
+      "extra": 2
+    },
+    "wrong_value": {
+      "total": 10,
+      "easy": 2,
+      "medium": 4,
+      "hard": 1,
+      "extra": 3
+    },
+    "wrong_grouping": {
+      "total": 7,
+      "easy": 1,
+      "medium": 4,
+      "hard": 1,
+      "extra": 1
+    },
+    "wrong_order_limit": {
+      "total": 5,
+      "easy": 1,
+      "medium": 3,
+      "hard": 1,
+      "extra": 0
+    },
+    "no_such_table": {
+      "total": 4,
+      "easy": 2,
+      "medium": 0,
+      "hard": 1,
+      "extra": 1
+    },
+    "ambiguous_column": {
+      "total": 3,
+      "easy": 0,
+      "medium": 2,
+      "hard": 1,
+      "extra": 0
+    },
+    "syntax_error": {
+      "total": 1,
+      "easy": 0,
+      "medium": 1,
+      "hard": 0,
+      "extra": 0
+    },
+    "other_error": {
+      "total": 1,
+      "easy": 0,
+      "medium": 0,
+      "hard": 0,
+      "extra": 1
+    }
+  },
+  "databases": {
+    "world_1": {
+      "wrong": 67,
+      "n": 120,
+      "accuracy": 0.4417
+    },
+    "car_1": {
+      "wrong": 50,
+      "n": 92,
+      "accuracy": 0.4565
+    },
+    "student_transcripts_tracking": {
+      "wrong": 24,
+      "n": 78,
+      "accuracy": 0.6923
+    },
+    "dog_kennels": {
+      "wrong": 23,
+      "n": 82,
+      "accuracy": 0.7195
+    },
+    "wta_1": {
+      "wrong": 22,
+      "n": 62,
+      "accuracy": 0.6452
+    },
+    "pets_1": {
+      "wrong": 12,
+      "n": 42,
+      "accuracy": 0.7143
+    },
+    "network_1": {
+      "wrong": 11,
+      "n": 56,
+      "accuracy": 0.8036
+    },
+    "flight_2": {
+      "wrong": 9,
+      "n": 80,
+      "accuracy": 0.8875
+    },
+    "tvshow": {
+      "wrong": 8,
+      "n": 62,
+      "accuracy": 0.871
+    },
+    "cre_Doc_Template_Mgt": {
+      "wrong": 7,
+      "n": 84,
+      "accuracy": 0.9167
+    },
+    "concert_singer": {
+      "wrong": 5,
+      "n": 45,
+      "accuracy": 0.8889
+    },
+    "battle_death": {
+      "wrong": 5,
+      "n": 16,
+      "accuracy": 0.6875
+    },
+    "orchestra": {
+      "wrong": 4,
+      "n": 40,
+      "accuracy": 0.9
+    },
+    "course_teach": {
+      "wrong": 3,
+      "n": 30,
+      "accuracy": 0.9
+    },
+    "poker_player": {
+      "wrong": 3,
+      "n": 40,
+      "accuracy": 0.925
+    },
+    "real_estate_properties": {
+      "wrong": 3,
+      "n": 4,
+      "accuracy": 0.25
+    },
+    "museum_visit": {
+      "wrong": 2,
+      "n": 18,
+      "accuracy": 0.8889
+    },
+    "employee_hire_evaluation": {
+      "wrong": 1,
+      "n": 38,
+      "accuracy": 0.9737
+    },
+    "voter_1": {
+      "wrong": 1,
+      "n": 15,
+      "accuracy": 0.9333
+    },
+    "singer": {
+      "wrong": 1,
+      "n": 30,
+      "accuracy": 0.9667
+    }
+  }
+}
