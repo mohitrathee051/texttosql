@@ -210,8 +210,8 @@ notebooks/, tests/
     spelling. Writes `results/<run>_values/`. Fixed / broken: SFT 1.5B 12 / 0 (74.6%), **SFT 1.5B +
     resample 14 / 0 (796/1,034 = 77.0%, best local result)**, Groq 12 / 0 (831 = 80.4%).
     Always compare like with like: 77.0% goes against Groq's 80.4%, not its raw 79.2%.
-  - These steps were chosen by looking at dev errors, so dev is slightly optimistic for them. The Spider
-    test split (2,147 questions) is still untouched: use it once, for the final numbers.
+  - These steps were chosen by looking at dev errors, so dev could be optimistic for them. The final
+    numbers are on the Spider test split (Phase 6).
 - **Phase 5: GRPO** with an execution reward, on a Colab T4 (**not locally**). DONE.
   `python -m text2sql.train_grpo --config configs/grpo_1.5b_colab.yaml`
   [`--dry-run` | `--stop-after 50` | `--resume`], notebook `notebooks/colab_train_grpo.ipynb`.
@@ -234,10 +234,18 @@ notebooks/, tests/
   - GRPO cut SQL errors from 85 to 59, the same errors resample repairs, so the gains overlap: resample
     fixes only 7 of the 59 left (23 of 85 for SFT). Wrong tables went up (51 -> 69), extra-hard went down
     (96 -> 92 correct). Best local result is still SFT 1.5B + resample + value fix, 77.0%.
-- **Phase 6: deployment.** Merge LoRA, export GGUF, serve locally, Gradio demo, final README with results.
+- **Phase 6: deployment.** Final test, merge LoRA, export GGUF, serve locally, Gradio demo, final README.
+  - **Final test, Spider test split (2,147 questions, 40 databases, none of them in train or dev):
+    SFT 1.5B + resample + value fix 1,663 = 77.5%** (easy 90.2 / medium 80.2 / hard 70.2 / extra 63.6),
+    mean 5.40 s/q, p95 12.6 s (`results/sft_1.5b_test_resample_values`). Step by step: model only
+    1,560 = 72.7% (4.41 s/q), + resample 1,626 = 75.7% (66 of 187 failing SQL fixed), + value fix
+    38 fixed / 1 broken. Matches dev (73.4 / 75.6 / 77.0), so the dev choices did not overfit.
+  - **The test split has been used: do not change the model, prompts or settings because of it.**
+    Compare test only with test (Groq has only been run on dev).
+  - Pending: untuned 1.5B on test (`--split test --run-name base_1.5b_test`), to show the gain there.
 
 Current status: Phases 0-3 done. Baselines: 0.5B 44.1%, 1.5B 63.1%, Groq gpt-oss-120b 79.2%.
 SFT: 0.5B 58.3%, 1.5B 73.4%. Phase 4 done: SFT 1.5B + resample +
 value fix 77.0% (Groq + value fix 80.4%). Phase 5 done: GRPO 1.5B 74.8% alone, 76.4% with resample +
-value fix, no clear gain over SFT.
-Next: Phase 6.
+value fix, no clear gain over SFT. Final test (Spider test split): SFT 1.5B + resample + value fix 77.5%.
+Next: untuned 1.5B on test, then the Gradio demo, GGUF export and README.
